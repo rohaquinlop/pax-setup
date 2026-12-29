@@ -30,7 +30,6 @@ def main() -> None:
                     '~/.pi/agent/skills',
                     '~/.agents/skills',
                     '.agents/skills',
-                    '.claude/skills',
                 ],
             },
         )

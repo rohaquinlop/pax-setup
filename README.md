@@ -8,31 +8,30 @@ My Pax setup, shared between my Linux desktop and my MacBook.
 - `skills/`: personal skills.
 - `AGENTS.md`: global instructions. Pax reads them from `~/.agents/AGENTS.md`.
 - `run-instructions.md`: text of the `run.instructions` setting.
-- `setup.sh`: copies the files into place.
+- `setup.sh`: copies the files into place without Pax.
+- `apply_config.py`: writes the settings, models, and coder plugin into `config.db`.
+- `SETUP.md`: prompt for Pax to run the setup itself.
 
 ## Setup on a new machine
 
 Pax must be installed and started once, so it creates its config folder.
 
-1. Clone this repo and run `./setup.sh`. It copies plugins, `AGENTS.md`, and skills into place.
+1. Clone this repo and start Pax in the repo folder.
 
-2. Start Pax and set these inside it:
+2. Ask Pax to apply the setup: paste the contents of `SETUP.md` into the prompt. Pax copies the files and runs `apply_config.py`. It then tells you the manual steps.
 
-```text
-/set repo_context.global_file_paths '["~/.agents/AGENTS.md"]'
-/set run.permissions full
+Or run the copying and config steps by hand:
+
+```bash
+./setup.sh
+interp="$(sed -n '1s/^#!//p' "$(command -v pax)")"
+"$interp" apply_config.py
 ```
 
-3. Run `/system-prompt`, select **Your instructions**, and paste the contents of `run-instructions.md`.
-
-4. Run `/plugins configure coder`. Set `skill_folders` to include `~/.pi/agent/skills` and `~/.agents/skills`. Turn on unrestricted filesystem and sub-agents.
-
-5. Add the saved models in `/model`:
-
-- `openai-codex:gpt-6-astra`
-- `deepseek:deepseek-flash`, with setting `{"api_key": "DEEPSEEK_API_KEY"}`
-
-6. Sign in with `/login`. Add saved keys with `/keys`. These stay per machine by design.
+3. Manual steps, in a new Pax session:
+   - Restart Pax so the new settings apply.
+   - Run `/login` to sign in to `openai-codex`.
+   - Set `DEEPSEEK_API_KEY` in your shell environment, or add it with `/keys`.
 
 ## Not in this repo
 

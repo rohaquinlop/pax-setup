@@ -1,0 +1,15 @@
+# Local Pax state: never commit
+config.db
+credentials-*
+sessions.db*
+sessions.repl/
+input-history
+pax.log
+asyncio.log
+telemetry.log
+logfire/
+
+__pycache__/
+*.pyc
+*.lock
+.DS_Store

@@ -121,7 +121,7 @@ gh api repos/<owner>/<repo>/pulls/<n> \
 
 ## Scope — stick to the template
 
-Describe what the PR does, and nothing else. Do not invent sections beyond the applicable template (the repo's own template if present, otherwise the fallback above), except the validation section that line requires — no reviewer notes, editorial asides, self-assessment, or commentary on work deliberately left undone or out of scope.
+Describe what the PR does, and nothing else. Do not invent sections beyond the applicable template (the repo's own template if present, otherwise the fallback above), except the validation section the template rules above require when the template has none — no reviewer notes, editorial asides, self-assessment, or commentary on work deliberately left undone or out of scope.
 
 If something like that seems worth saying, raise it with the user directly in conversation and let them decide whether it belongs in the PR.
 
@@ -132,7 +132,7 @@ If something like that seems worth saying, raise it with the user directly in co
 3. **Check the pre-push review before creating the PR**:
    - Follow the pre-push review gate in the repo's instruction files.
    - Compare the reviewed SHA/tree with `git rev-parse HEAD` and `git rev-parse 'HEAD^{tree}'`.
-   - Confirm the reviewed SHA/tree, result, and deferred findings are in the `## Validation` section. If missing or stale, update the `## Validation` section in `PR_DESCRIPTION_PATH` before creating the PR.
+   - Confirm the reviewed SHA/tree, result, and deferred findings are in the template's validation section (`## Validation` in the fallback). If missing or stale, update that section in `PR_DESCRIPTION_PATH` before creating the PR.
 4. **Read `PR_DESCRIPTION_PATH`** to extract title and body:
    - **Title**: the first non-empty line after `## Title suggestion`. Do not include the header itself.
    - **Body**: everything after `## Body` (inclusive of any leading `Closes #N` line). This excludes the `## Title suggestion` block entirely.

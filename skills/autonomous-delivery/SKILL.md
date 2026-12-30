@@ -10,7 +10,7 @@ description: >
 
 # Autonomous delivery
 
-This skill turns an explicit autonomy grant into a repeatable delivery loop. The user should need to answer only one message per round: the decision gate. After that, continue through implementation, PR creation, CI, merge, and issue closure without waiting for the user.
+This skill turns an explicit autonomy grant into a repeatable delivery loop. The user should need to answer at most one message per round: the decision gate, unless a stop condition fires. After that, continue through implementation, PR creation, CI, merge, and issue closure without waiting for the user.
 
 Use this skill only when the user grants autonomy. Examples: "work autonomously", "close all the issues without waiting for my merges", "you do not need my approval to merge". For a normal task, keep the default rules: do not commit, push, or merge unless asked.
 
@@ -29,10 +29,11 @@ Read-only. Do not create branches or edit files.
 3. Read the repo's check command, test policy, branch and PR conventions, and role list.
 4. Map dependencies and conflicts between issues: shared files, stacked changes, order constraints.
 5. Note the repo's release status and current conventions in instruction files. Do not invent breaking-change, version, or compatibility claims.
+6. Note the loop label for the run: `autonomous` by default, or the label the user names when they grant autonomy. Check that the label exists in the repo. If it does not, ask in the decision gate whether to create it or to use an existing label.
 
 ## Phase 2 — Decision gate
 
-This is the only planned user input. Ask once, before implementation.
+This is the only planned user input in a round. Ask once, before implementation in that round.
 
 1. Collect every product decision that blocks any issue in scope. A decision is a user-facing default, scoring rule, compatibility choice, scope cut, or behavior choice that the repo docs and issues do not settle.
 2. Do not ask for facts that code, issues, or history can answer. Research first.
@@ -69,11 +70,11 @@ Repeat until the issue is merged and closed, or a stop condition fires:
 4. Run the repo's full check command. Fix failures. Do not report completion without exit code 0. Redirect long logs and print only the failing lines or a short tail.
 5. Inspect subagent handoffs and the actual diff. Do not trust a summary alone.
 6. Commit locally with the repo's commit skill. Group changes by concern.
-7. Run the pre-push review gate from `AGENTS.md` at current `HEAD` with a fresh `reviewer` subagent and the `pre-push-review` skill. Tell the reviewer not to re-raise a fixed finding, and to label nits and style as `NON-BLOCKING`.
+7. Run the pre-push review gate from the repo's instructions (`AGENTS.md`, or the file where the repo keeps the gate) at current `HEAD` with a fresh `reviewer` subagent and the `pre-push-review` skill. Tell the reviewer not to re-raise a fixed finding, and to label nits and style as `NON-BLOCKING`.
 8. Fix all blocking findings in one commit. Rerun the check command. Run a fresh follow-up review with the last reviewed SHA, prior findings, and target branch. Repeat until no blocking finding remains at current `HEAD`, within the review cap.
    - Count every pre-push review round for a PR, including a re-review after a CI failure.
-   - Cap the PR at 3 review rounds. A round 4 that is still needed is a stop condition.
-   - Stop when the blocking finding count does not fall below the previous round's count.
+   - Cap the PR at 3 review rounds. A round 4 that is still needed is a stop condition; run it only with the user's explicit approval. No PR gets a fifth round.
+   - Check convergence with the gate rule in the repo instructions: escalate when findings do not shrink or scope grows.
    - Apply the small deferred findings from the review in the same commit as the blocking fixes. They then add no review round.
 9. Push the branch. Open the PR with the repo's `create-pr` skill. Link the issue. Record the reviewed SHA/tree, scope endpoints, result, and deferred findings in the PR body. Follow the deferred-findings rule in Phase 5.
 10. Wait for CI in one bounded bash loop. Check status every 30–180 seconds until all checks complete. Treat a missing check list as pending. Do not spend one model turn per poll. Do not hammer the API.
@@ -127,7 +128,7 @@ After a merge:
 
 Deferred findings rule:
 
-- Fix a non-blocking finding in the same PR when the file already changes in the PR and the fix is 20 lines or less. Put the fix in the same commit as the blocking fixes of that review round, so it adds no review round.
+- Fix a non-blocking finding in the same PR when the file already changes in the PR and the fix is 20 lines or less. Put the fix in the same commit as the blocking fixes of that review round, so it adds no review round. When that round has no blocking fixes, do not commit for a non-blocking finding alone: record it in the PR body and the follow-up issue. This rule is part of the autonomy grant and overrides the repo minimal-scope default for files the PR already changes.
 - Record every other deferred finding in the PR body.
 - At the end of the round, file one follow-up issue that lists all deferred findings left from the PRs of that round. Give it the loop label when loop rounds remain.
 - Record each issue number in the PR body and the final report. Do not lose a finding.
@@ -147,15 +148,12 @@ Also verify the main checkout is clean and matches the remote default branch.
 
 A round is one pass through Phases 1 to 6. The run starts at round 1.
 
-The loop label is `autonomous`. The user names a different label when they grant autonomy.
-
 1. After the round report, return to Phase 1 when all of these hold:
    - the round count is below 3
    - the run hit no other stop condition
    - recon finds at least one open issue with the loop label
 2. In a loop round, run the decision gate only for product decisions that no earlier round settled. When none are open, continue without asking.
-3. Stop when any condition fails. Print the combined report for all rounds.
-4. Add the loop label to the follow-up issue from the deferred findings rule only when loop rounds remain after this round.
+3. Stop when any condition fails. Name the failed condition in the report. Print the combined report for all rounds.
 
 Round 3 is the last round. A fourth round is not allowed, whatever the backlog shows.
 
@@ -164,7 +162,7 @@ Round 3 is the last round. A fourth round is not allowed, whatever the backlog s
 Stop and ask one short question when:
 
 - a PR needs a fourth review round
-- the blocking finding count does not fall below the previous round's count
+- the convergence check fails: findings do not shrink or scope grows
 - a missed product decision blocks implementation
 - CI fails for a reason outside the repo, such as missing secrets or access
 - a merge conflict needs a product decision
@@ -178,7 +176,7 @@ State what you tried, the evidence, and the specific decision needed. Then wait.
 
 - Never merge red, unreviewed, or conflicting work.
 - Never reuse an old review after `HEAD` changes.
-- Never run a fourth review round on one PR without the user's explicit approval.
+- Never run a fourth review round on one PR without the user's explicit approval, and never run a fifth.
 - Never start a fourth loop round.
 - Never fix a deferred finding larger than 20 lines in the same PR.
 - Never skip the check command or report a pass without running it.
@@ -191,4 +189,4 @@ State what you tried, the evidence, and the specific decision needed. Then wait.
 - Never ask a second batch of product questions in one round without a stop condition.
 - Keep the main checkout on the default branch and clean for fast-forwards.
 - Keep one writer per shared file.
-- Follow repo instructions when they differ from this skill.
+- Follow repo instructions when they differ from this skill, except where this skill states an explicit override.

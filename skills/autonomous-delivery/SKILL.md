@@ -72,10 +72,10 @@ Repeat until the issue is merged and closed, or a stop condition fires:
 6. Commit locally with the repo's commit skill. Group changes by concern.
 7. Run the pre-push review gate from the repo's instructions (`AGENTS.md`, or the file where the repo keeps the gate) at current `HEAD` with a fresh `reviewer` subagent and the `pre-push-review` skill. Tell the reviewer not to re-raise a fixed finding, and to label nits and style as `NON-BLOCKING`.
 8. Fix all blocking findings in one commit. Rerun the check command. Run a fresh follow-up review with the last reviewed SHA, prior findings, and target branch. Repeat until no blocking finding remains at current `HEAD`, within the review cap.
-   - Count a pre-push review round against the cap only when it raises a blocking finding. A re-review after a CI fix or a base sync that raises no blocking finding does not consume the cap.
-   - Cap the PR at 3 review rounds that raise a blocking finding. A fourth such round that is still needed is a stop condition; run it only with the user's explicit approval. No PR gets a fifth.
+   - Count a review round against the cap when its triaged findings include at least one blocking finding. A re-review after a CI fix or a base sync that raises no blocking finding does not use the cap.
+   - Cap the PR at 3 finding rounds. A round after the third that raises a blocking finding is a stop condition: stop and ask before the fix.
    - Check convergence with the gate rule in the repo instructions: escalate when findings do not shrink or scope grows.
-   - Apply the small deferred findings from the review in the same commit as the blocking fixes. They then add no review round.
+   - Apply the small deferred findings from the review in the same commit as the blocking fixes. They then add no extra review pass.
 9. Push the branch. Open the PR with the repo's `create-pr` skill. Link the issue. Record the reviewed SHA/tree, scope endpoints, result, and deferred findings in the PR body. Follow the deferred-findings rule in Phase 5.
 10. Wait for CI in one bounded bash loop. Check status every 30–180 seconds until all checks complete. Treat a missing check list as pending. Do not spend one model turn per poll. Do not hammer the API.
 11. On a CI failure: read the failed job log, fix the cause, rerun the check command, commit, and run a fresh pre-push review at the new `HEAD`. Push and update the PR body. Repeat until CI is green.
@@ -128,7 +128,7 @@ After a merge:
 
 Deferred findings rule:
 
-- Fix a non-blocking finding in the same PR when the file already changes in the PR and the fix is 20 lines or less. Put the fix in the same commit as the blocking fixes of that review round, so it adds no review round. When that round has no blocking fixes, do not commit for a non-blocking finding alone: record it in the PR body and the follow-up issue. This rule is part of the autonomy grant and overrides the repo minimal-scope default for files the PR already changes.
+- Fix a non-blocking finding in the same PR when the file already changes in the PR and the fix is 20 lines or less. Put the fix in the same commit as the blocking fixes of that review round, so it adds no extra review pass. When that round has no blocking fixes, do not commit for a non-blocking finding alone: record it in the PR body and the follow-up issue. This rule is part of the autonomy grant and overrides the repo minimal-scope default for files the PR already changes.
 - Record every other deferred finding in the PR body.
 - At the end of the round, file one follow-up issue that lists all deferred findings left from the PRs of that round. Give it the loop label when loop rounds remain.
 - Record each issue number in the PR body and the final report. Do not lose a finding.
@@ -161,7 +161,7 @@ Round 3 is the last round. A fourth round is not allowed, whatever the backlog s
 
 Stop and ask one short question when:
 
-- a PR needs a fourth review round that raises a blocking finding
+- a PR with 3 finding rounds gets a new blocking finding
 - the convergence check fails: findings do not shrink or scope grows
 - a missed product decision blocks implementation
 - CI fails for a reason outside the repo, such as missing secrets or access
@@ -176,7 +176,7 @@ State what you tried, the evidence, and the specific decision needed. Then wait.
 
 - Never merge red, unreviewed, or conflicting work.
 - Never reuse an old review after `HEAD` changes.
-- Never run a fourth finding round on one PR without the user's explicit approval, and never run a fifth.
+- Never run a fifth finding round on one PR, even with the user's explicit approval.
 - Never start a fourth loop round.
 - Never fix a deferred finding larger than 20 lines in the same PR.
 - Never skip the check command or report a pass without running it.

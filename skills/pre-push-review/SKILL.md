@@ -106,7 +106,7 @@ result findings
 - `path/to/file.py:456` — **NON-BLOCKING** — problem — concrete fix or defer.
 ```
 
-Use the merge base as `<scope-start-sha>` for a full review. Use the last reviewed SHA for a follow-up review. For a follow-up review, state the status of each prior finding. Do not post comments, submit a review, or edit the branch. The lead records the reviewed SHA/tree and result in the PR body and final report as required by `AGENTS.md`.
+Use the merge base as `<scope-start-sha>` for a full review. Use the last reviewed SHA for a follow-up review. For a follow-up review, state the status of each prior finding. Do not post comments, submit a review, or edit the branch. The lead records the reviewed SHA/tree and result in the PR body and final report as required by the pre-push review gate in the repo's instruction files.
 
 If there are no blocking findings, return the header with `result clean` and no findings list. Add a `deferred` section only when non-blocking findings exist:
 

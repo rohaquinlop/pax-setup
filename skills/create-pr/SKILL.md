@@ -92,6 +92,7 @@ Brief context on why this change is needed.
 
 - Commands run and their results
 - Pre-push review: `current at <full-head-sha>`, tree `<full-head-tree>`, scope `<merge-base-sha>..<full-head-sha>`, result clean, or findings and their fixes
+- Deferred findings: `<list, or "none">`
 ```
 
 Omit the `Closes #<issue-number>` line entirely when there is no issue.
@@ -131,7 +132,7 @@ If something like that seems worth saying, raise it with the user directly in co
 3. **Check the pre-push review before creating the PR**:
    - Follow the pre-push review gate in the repo's instruction files.
    - Compare the reviewed SHA/tree with `git rev-parse HEAD` and `git rev-parse 'HEAD^{tree}'`.
-   - Confirm the reviewed SHA/tree and result are in the `## Validation` section. If missing or stale, update the `## Validation` section in `PR_DESCRIPTION_PATH` before creating the PR.
+   - Confirm the reviewed SHA/tree, result, and deferred findings are in the `## Validation` section. If missing or stale, update the `## Validation` section in `PR_DESCRIPTION_PATH` before creating the PR.
 4. **Read `PR_DESCRIPTION_PATH`** to extract title and body:
    - **Title**: the first non-empty line after `## Title suggestion`. Do not include the header itself.
    - **Body**: everything after `## Body` (inclusive of any leading `Closes #N` line). This excludes the `## Title suggestion` block entirely.

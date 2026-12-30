@@ -63,7 +63,7 @@ Output requirements:
 
 The file has a title block and a body block. The title is the first non-empty line after `## Title suggestion`. The body is everything after `## Body`.
 
-If the repo has its own PR template or conventions, use those structure rules instead of the headings below. Whatever the template, keep the pre-push review line and the deferred findings line in its validation section (add one if the template has none). In particular, follow the repo's title convention (for example an imperative sentence with no `fix:`/`feat:` prefix, wrapping code identifiers in backticks) and its issue-link placement. Never invent an issue reference: only add `Closes #<N>` when the branch actually resolves an issue (found in the user's request, branch name, commit messages, or an existing PR/issue link).
+If the repo has its own PR template or conventions, use those structure rules instead of the headings below. Whatever the template, keep the pre-push review line and the deferred findings line in its validation section (add a `## Validation` section if the template has none). In particular, follow the repo's title convention (for example an imperative sentence with no `fix:`/`feat:` prefix, wrapping code identifiers in backticks) and its issue-link placement. Never invent an issue reference: only add `Closes #<N>` when the branch actually resolves an issue (found in the user's request, branch name, commit messages, or an existing PR/issue link).
 
 ```markdown
 ## Title suggestion
@@ -121,7 +121,7 @@ gh api repos/<owner>/<repo>/pulls/<n> \
 
 ## Scope — stick to the template
 
-Describe what the PR does, and nothing else. Do not invent sections beyond the applicable template (the repo's own template if present, otherwise the fallback above) — no reviewer notes, editorial asides, self-assessment, or commentary on work deliberately left undone or out of scope.
+Describe what the PR does, and nothing else. Do not invent sections beyond the applicable template (the repo's own template if present, otherwise the fallback above), except the validation section that line requires — no reviewer notes, editorial asides, self-assessment, or commentary on work deliberately left undone or out of scope.
 
 If something like that seems worth saying, raise it with the user directly in conversation and let them decide whether it belongs in the PR.
 

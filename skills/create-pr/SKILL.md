@@ -63,7 +63,7 @@ Output requirements:
 
 The file has a title block and a body block. The title is the first non-empty line after `## Title suggestion`. The body is everything after `## Body`.
 
-If the repo has its own PR template or conventions, use those structure rules instead of the headings below. In particular, follow the repo's title convention (for example an imperative sentence with no `fix:`/`feat:` prefix, wrapping code identifiers in backticks) and its issue-link placement. Never invent an issue reference: only add `Closes #<N>` when the branch actually resolves an issue (found in the user's request, branch name, commit messages, or an existing PR/issue link).
+If the repo has its own PR template or conventions, use those structure rules instead of the headings below. Whatever the template, keep the pre-push review line and the deferred findings line in its validation section. In particular, follow the repo's title convention (for example an imperative sentence with no `fix:`/`feat:` prefix, wrapping code identifiers in backticks) and its issue-link placement. Never invent an issue reference: only add `Closes #<N>` when the branch actually resolves an issue (found in the user's request, branch name, commit messages, or an existing PR/issue link).
 
 ```markdown
 ## Title suggestion
@@ -91,11 +91,11 @@ Brief context on why this change is needed.
 ## Validation
 
 - Commands run and their results
-- Pre-push review: `current at <full-head-sha>`, tree `<full-head-tree>`, scope `<merge-base-sha>..<full-head-sha>`, result clean, or findings and their fixes
+- Pre-push review: `current at <full-head-sha>`, tree `<full-head-tree>`, scope `<scope-start-sha>..<full-head-sha>`, result clean, or findings and their fixes
 - Deferred findings: `<list, or "none">`
 ```
 
-Omit the `Closes #<issue-number>` line entirely when there is no issue.
+Omit the `Closes #<issue-number>` line entirely when there is no issue. `<scope-start-sha>` is the merge base for a full review and the last reviewed SHA for a follow-up review.
 
 ## Line wrapping — do not hard-wrap
 

@@ -73,7 +73,7 @@ Repeat until the issue is merged and closed, or a stop condition fires:
 7. Run the pre-push review gate from the repo's instructions (`AGENTS.md`, or the file where the repo keeps the gate) at current `HEAD` with a fresh `reviewer` subagent and the `pre-push-review` skill. Tell the reviewer not to re-raise a fixed finding, and to label nits and style as `NON-BLOCKING`.
 8. Fix all blocking findings in one commit. Rerun the check command. Run a fresh follow-up review with the last reviewed SHA, prior findings, and target branch. Repeat until no blocking finding remains at current `HEAD`, within the review cap.
    - Count a review round against the cap when its triaged findings include at least one blocking finding. A re-review after a CI fix or a base sync that raises no blocking finding does not use the cap.
-   - Cap the PR at 3 finding rounds. A round after the third that raises a blocking finding is a stop condition: stop and ask before the fix.
+   - Cap the PR at 3 finding rounds. A finding round after the third is a stop condition: stop and ask before the fix.
    - Check convergence with the gate rule in the repo instructions: escalate when findings do not shrink or scope grows.
    - Apply the small deferred findings from the review in the same commit as the blocking fixes. They then add no extra review pass.
 9. Push the branch. Open the PR with the repo's `create-pr` skill. Link the issue. Record the reviewed SHA/tree, scope endpoints, result, and deferred findings in the PR body. Follow the deferred-findings rule in Phase 5.
@@ -161,7 +161,7 @@ Round 3 is the last round. A fourth round is not allowed, whatever the backlog s
 
 Stop and ask one short question when:
 
-- a PR with 3 finding rounds gets a new blocking finding
+- a finding round after the third on one PR yields a blocking finding
 - the convergence check fails: findings do not shrink or scope grows
 - a missed product decision blocks implementation
 - CI fails for a reason outside the repo, such as missing secrets or access
@@ -176,7 +176,7 @@ State what you tried, the evidence, and the specific decision needed. Then wait.
 
 - Never merge red, unreviewed, or conflicting work.
 - Never reuse an old review after `HEAD` changes.
-- Never run a fifth finding round on one PR, even with the user's explicit approval.
+- Never fix a blocking finding from a finding round after the third without a fresh user decision.
 - Never start a fourth loop round.
 - Never fix a deferred finding larger than 20 lines in the same PR.
 - Never skip the check command or report a pass without running it.

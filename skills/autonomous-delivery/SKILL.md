@@ -10,11 +10,11 @@ description: >
 
 # Autonomous delivery
 
-This skill turns an explicit autonomy grant into a repeatable delivery loop. The user should need to answer at most one message per round: the decision gate, unless a stop condition fires. After that, continue through implementation, PR creation, CI, merge, and issue closure without waiting for the user.
+This skill turns an explicit autonomy grant into a repeatable delivery loop. The user should get at most one batch of questions per round: the decision gate, plus any stop-condition ask. After that, continue through implementation, PR creation, CI, merge, and issue closure without waiting for the user.
 
 Use this skill only when the user grants autonomy. Examples: "work autonomously", "close all the issues without waiting for my merges", "you do not need my approval to merge". For a normal task, keep the default rules: do not commit, push, or merge unless asked.
 
-Follow repo instructions first. Read `AGENTS.md`, project skills, and the repo workflow before running commands.
+Follow repo instructions first. Read `AGENTS.md`, project skills, and the repo workflow before running commands. Where this skill overrides a repo rule, it says so; otherwise the repo wins.
 
 ## Phase 1 — Recon
 
@@ -37,7 +37,7 @@ This is the only planned user input in a round. Ask once, before implementation 
 
 1. Collect every product decision that blocks any issue in scope. A decision is a user-facing default, scoring rule, compatibility choice, scope cut, or behavior choice that the repo docs and issues do not settle.
 2. Do not ask for facts that code, issues, or history can answer. Research first.
-3. Present all decisions in one message. For each item, give the issue number, the question, the options with trade-offs, your recommendation, and the evidence.
+3. Present all decisions in one message. For each item, give the issue number (or `run-wide` when the question spans the batch), the question, the options with trade-offs, your recommendation, and the evidence.
 4. End with: "Answer each item by number or say `accept all recommendations`."
 5. Wait for the answer. Do not start implementation before it arrives.
 6. Record each settled decision durably before coding. Comment on the linked issue or write the decision into the run plan. Later readers must not depend on chat history.
@@ -70,16 +70,16 @@ Repeat until the issue is merged and closed, or a stop condition fires:
 4. Run the repo's full check command. Fix failures. Do not report completion without exit code 0. Redirect long logs and print only the failing lines or a short tail.
 5. Inspect subagent handoffs and the actual diff. Do not trust a summary alone.
 6. Commit locally with the repo's commit skill. Group changes by concern.
-7. Run the pre-push review gate from the repo's instructions (`AGENTS.md`, or the file where the repo keeps the gate) at current `HEAD` with a fresh `reviewer` subagent and the `pre-push-review` skill. Tell the reviewer not to re-raise a fixed finding, and to label nits and style as `NON-BLOCKING`.
+7. Run the pre-push review gate from the repo's instruction files (`AGENTS.md`, `run-instructions.md`, or `CONTRIBUTING.md`) at current `HEAD` with a fresh `reviewer` subagent and the `pre-push-review` skill. Tell the reviewer not to re-raise a fixed finding, and to label nits and style as `NON-BLOCKING`.
 8. Fix all blocking findings in one commit. Rerun the check command. Run a fresh follow-up review with the last reviewed SHA, prior findings, and target branch. Repeat until no blocking finding remains at current `HEAD`, within the review cap.
-   - Count a review round against the cap when its triaged findings include at least one blocking finding. A re-review after a CI fix or a base sync that raises no blocking finding does not use the cap.
-   - Cap the PR at 3 finding rounds. A finding round after the third is a stop condition: stop and ask before the fix.
-   - Check convergence with the gate rule in the repo instructions: escalate when findings do not shrink or scope grows.
-   - Apply the small deferred findings from the review in the same commit as the blocking fixes. They then add no extra review pass.
+   - Count a review round against the cap when its triaged findings include at least one blocking finding. That round is a finding round. A re-review after a CI fix or a base sync that raises no blocking finding does not use the cap.
+   - Cap the PR at 3 finding rounds. After 3 finding rounds on a PR, stop and ask before the next fix.
+   - Check convergence with the pre-push review gate: escalate when findings do not shrink or scope grows.
+   - Apply the non-blocking findings that the deferred-findings rule in Phase 5 allows in the same commit as the blocking fixes.
 9. Push the branch. Open the PR with the repo's `create-pr` skill. Link the issue. Record the reviewed SHA/tree, scope endpoints, result, and deferred findings in the PR body. Follow the deferred-findings rule in Phase 5.
 10. Wait for CI in one bounded bash loop. Check status every 30–180 seconds until all checks complete. Treat a missing check list as pending. Do not spend one model turn per poll. Do not hammer the API.
-11. On a CI failure: read the failed job log, fix the cause, rerun the check command, commit, and run a fresh pre-push review at the new `HEAD`. Push and update the PR body. Repeat until CI is green.
-12. If the base branch moved, rebase or merge the base according to repo practice. Resolve conflicts, rerun the check command, and run a fresh review at the new `HEAD`. Push with `--force-with-lease` when history changed, and update the PR body SHAs.
+11. On a CI failure: read the failed job log, fix the cause, rerun the check command, commit, and run a fresh pre-push review at the new `HEAD`. Count this review per step 8 and check the stop conditions. Push and update the PR body. Repeat until CI is green.
+12. If the base branch moved, rebase or merge the base according to repo practice. Resolve conflicts, rerun the check command, and run a fresh review at the new `HEAD`. Count this review per step 8 and check the stop conditions. Push with `--force-with-lease` when history changed, and update the PR body SHAs.
 
 Do not merge while any check is pending or failing. Do not merge while a blocking review finding is open at current `HEAD`. Do not merge a branch whose reviewed SHA/tree differs from its current SHA/tree.
 
@@ -128,8 +128,8 @@ After a merge:
 
 Deferred findings rule:
 
-- Fix a non-blocking finding in the same PR when the file already changes in the PR and the fix is 20 lines or less. Put the fix in the same commit as the blocking fixes of that review round, so it adds no extra review pass. When that round has no blocking fixes, do not commit for a non-blocking finding alone: record it in the PR body and the follow-up issue. This rule is part of the autonomy grant and overrides the repo minimal-scope default for files the PR already changes.
-- Record every other deferred finding in the PR body.
+- Fix a non-blocking finding in the same PR when the file already changes in the PR and the fix is 20 lines or less. Put the fix in the same commit as the blocking fixes of that finding round, so it adds no extra review pass. When that round has no blocking fixes, do not commit for a non-blocking finding alone: it is deferred. This rule is part of the autonomy grant and overrides the repo minimal-scope default for files the PR already changes.
+- Record every deferred finding in the PR body.
 - At the end of the round, file one follow-up issue that lists all deferred findings left from the PRs of that round. Give it the loop label when loop rounds remain.
 - Record each issue number in the PR body and the final report. Do not lose a finding.
 
@@ -170,15 +170,17 @@ Stop and ask one short question when:
 - the user pushes or changes `HEAD` during the run
 - work would require a destructive or irreversible action
 
+A per-PR condition stops that PR. Other lanes continue unless the condition applies to the whole run.
+
 State what you tried, the evidence, and the specific decision needed. Then wait.
 
 ## Hard rules
 
 - Never merge red, unreviewed, or conflicting work.
 - Never reuse an old review after `HEAD` changes.
-- Never fix a blocking finding from a finding round after the third without a fresh user decision.
+- Never fix a blocking finding from a finding round after the third without a fresh user decision. Record that decision in the PR body.
 - Never start a fourth loop round.
-- Never fix a deferred finding larger than 20 lines in the same PR.
+- Never fix a non-blocking finding larger than 20 lines in the same PR.
 - Never skip the check command or report a pass without running it.
 - Never overwrite unrelated changes or another agent's work.
 - Never force-push a shared branch without `--force-with-lease`.

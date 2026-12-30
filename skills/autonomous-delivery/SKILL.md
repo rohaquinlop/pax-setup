@@ -128,7 +128,7 @@ After a merge:
 
 Deferred findings rule:
 
-- Fix a non-blocking finding in the same PR when the file already changes in the PR and the fix is 20 lines or less. Put the fix in the same commit as the blocking fixes of that finding round, so it adds no extra review pass. When that round has no blocking fixes, do not commit for a non-blocking finding alone: it is deferred. This rule is part of the autonomy grant and overrides the repo minimal-scope default for files the PR already changes.
+- Fix a non-blocking finding in the same PR when the file already changes in the PR, the finding is inside the round's review scope, and the fix is 20 lines or less. Put the fix in the same commit as the blocking fixes of that finding round, so it adds no extra review pass. When that round has no blocking fixes, do not commit for a non-blocking finding alone: it is deferred. This rule is part of the autonomy grant and overrides the repo minimal-scope default for files the PR already changes.
 - Record every deferred finding in the PR body.
 - At the end of the round, file one follow-up issue that lists all deferred findings left from the PRs of that round. Give it the loop label when loop rounds remain.
 - Record each issue number in the PR body and the final report. Do not lose a finding.

@@ -14,7 +14,7 @@ A local review gate before you push. It catches semantic and design defects befo
 
 This is a review, not test execution and not an edit session. Do not modify files, stage or commit, push, or post to GitHub. Report findings as text only.
 
-Follow the pre-push review gate in `AGENTS.md`.
+Follow the pre-push review gate in the repo's instruction files.
 
 ## Independence
 
@@ -84,7 +84,7 @@ Also check:
 
 ## 4. Classify findings
 
-Label every finding as `BLOCKING` or `NON-BLOCKING` using the definitions in the pre-push review gate in `AGENTS.md`. The lead makes the final triage. A non-blocking finding does not block the push unless the user promotes it. Record non-blocking findings in the deferred list.
+Label every finding as `BLOCKING` or `NON-BLOCKING` using the definitions in the pre-push review gate in the repo's instruction files. The lead makes the final triage. A non-blocking finding does not block the push unless the user promotes it. Record non-blocking findings in the deferred list.
 
 ## 5. Independence from prior claims
 

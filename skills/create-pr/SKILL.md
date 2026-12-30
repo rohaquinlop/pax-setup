@@ -42,7 +42,7 @@ Examples:
 
 ## Preconditions
 
-Follow the pre-push review gate in `AGENTS.md` before creating a PR.
+Follow the pre-push review gate in the repo's instruction files before creating a PR.
 
 ## PR Description Format
 
@@ -129,7 +129,7 @@ If something like that seems worth saying, raise it with the user directly in co
 1. **Generate the PR description** following the format above — run `git diff <target-branch>...HEAD`, then create `PR_DESCRIPTION_PATH` with the title and body.
 2. **Determine target branch**: if user specified a branch, use that; otherwise `main`.
 3. **Check the pre-push review before creating the PR**:
-   - Follow the pre-push review gate in `AGENTS.md`.
+   - Follow the pre-push review gate in the repo's instruction files.
    - Compare the reviewed SHA/tree with `git rev-parse HEAD` and `git rev-parse 'HEAD^{tree}'`.
    - Confirm the reviewed SHA/tree and result are in the `## Validation` section. If missing or stale, update the `## Validation` section in `PR_DESCRIPTION_PATH` before creating the PR.
 4. **Read `PR_DESCRIPTION_PATH`** to extract title and body:
@@ -168,7 +168,7 @@ If something like that seems worth saying, raise it with the user directly in co
 | Unpushed branch | Offer to push before creating PR |
 | `gh` not installed | Report error, suggest `brew install gh` |
 | `gh` not authenticated | Report error, suggest `gh auth login` |
-| Review missing or stale for current `HEAD` | Follow the pre-push review gate in `AGENTS.md`; do not create the PR until it is clean |
+| Review missing or stale for current `HEAD` | Follow the pre-push review gate in the repo's instruction files; do not create the PR until it is clean |
 
 ## Parameter Detection
 

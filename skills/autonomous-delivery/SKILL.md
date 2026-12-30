@@ -2,7 +2,7 @@
 name: autonomous-delivery
 description: >
   Run a batch of issues and pull requests to completion with minimal user input:
-  collect product decisions once, work in isolated worktrees, open PRs, wait for
+  collect product decisions once per round, work in isolated worktrees, open PRs, wait for
   CI, review, merge, and close issues. Use when the user explicitly grants
   autonomy over a repo's open issues or PRs, says to work without their input
   or merge approvals, or asks to close all issues autonomously.
@@ -10,7 +10,7 @@ description: >
 
 # Autonomous delivery
 
-This skill turns an explicit autonomy grant into a repeatable delivery loop. The user should need to answer only one message: the decision gate. After that, continue through implementation, PR creation, CI, merge, and issue closure without waiting for the user.
+This skill turns an explicit autonomy grant into a repeatable delivery loop. The user should need to answer only one message per round: the decision gate. After that, continue through implementation, PR creation, CI, merge, and issue closure without waiting for the user.
 
 Use this skill only when the user grants autonomy. Examples: "work autonomously", "close all the issues without waiting for my merges", "you do not need my approval to merge". For a normal task, keep the default rules: do not commit, push, or merge unless asked.
 
@@ -40,7 +40,7 @@ This is the only planned user input. Ask once, before implementation.
 4. End with: "Answer each item by number or say `accept all recommendations`."
 5. Wait for the answer. Do not start implementation before it arrives.
 6. Record each settled decision durably before coding. Comment on the linked issue or write the decision into the run plan. Later readers must not depend on chat history.
-7. This batch is the one exception to the global one-decision-at-a-time rule. Ask no other product questions during the run unless a stop condition occurs.
+7. This batch is the one exception to the global one-decision-at-a-time rule. Ask no other product questions during that round unless a stop condition occurs. A loop round runs its own decision gate (Phase 7).
 
 If the user gave no autonomy grant, stop here and ask for the grant.
 
@@ -178,7 +178,7 @@ State what you tried, the evidence, and the specific decision needed. Then wait.
 
 - Never merge red, unreviewed, or conflicting work.
 - Never reuse an old review after `HEAD` changes.
-- Never run a fourth review round on one PR.
+- Never run a fourth review round on one PR without the user's explicit approval.
 - Never start a fourth loop round.
 - Never fix a deferred finding larger than 20 lines in the same PR.
 - Never skip the check command or report a pass without running it.
@@ -188,7 +188,7 @@ State what you tried, the evidence, and the specific decision needed. Then wait.
 - Never dump a full log or file into the main context. Filter it first.
 - Never give a subagent a brief that cannot finish below its turn cap.
 - Never change global compaction or thinking settings without a bounded trial and user approval.
-- Never ask a second batch of product questions without a stop condition.
+- Never ask a second batch of product questions in one round without a stop condition.
 - Keep the main checkout on the default branch and clean for fast-forwards.
 - Keep one writer per shared file.
 - Follow repo instructions when they differ from this skill.

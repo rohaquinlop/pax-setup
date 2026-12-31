@@ -3,6 +3,7 @@
 import asyncio
 import json
 from collections.abc import Sequence
+from contextlib import suppress
 
 from pydantic import BaseModel, ConfigDict
 from pydantic_ai_pax.plugins import (
@@ -15,8 +16,8 @@ from pydantic_ai_pax.plugins import (
     TurnStart,
 )
 
-SKILL_NAME = 'autonomous-delivery'
-"""The skill a grant prompt invokes; the guard arms on any prompt that names it."""
+SKILL_HEADER = '# Skill: autonomous-delivery'
+"""The header a skill invocation prompt starts with; only that prompt is the grant."""
 
 CONTINUATION_PREFIX = 'Autonomous loop: '
 """The start of the guard's own prompt, so it never re-arms the guard."""
@@ -34,8 +35,8 @@ class LoopSettings(BaseModel):
     model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
     label: str = 'autonomous'
     """The loop label the skill uses; the guard continues while a labeled issue is open."""
-    max_continuations: int = 3
-    """How many times one grant may re-prompt the agent."""
+    max_continuations: int = 2
+    """Stopped-loop continuations per grant; round 1 comes from the grant itself."""
 
 
 _ROWS = (
@@ -48,8 +49,8 @@ _ROWS = (
     FieldRow(
         key='max_continuations',
         label='Max continuations',
-        description='How many times one autonomy grant may re-prompt the agent.',
-        default='3',
+        description='How many times one autonomy grant may re-prompt the agent; the skill caps the run at 3 rounds.',
+        default='2',
     ),
 )
 
@@ -70,7 +71,7 @@ class AutonomousLoop(Plugin[LoopSettings]):
     async def on_turn_start(self, event: TurnStart) -> None:
         if event.cancelled or event.automated or event.text.startswith(CONTINUATION_PREFIX):
             return
-        if SKILL_NAME in event.text:
+        if event.text.lstrip().startswith(SKILL_HEADER):
             self._armed = True
             self._remaining = self.current_settings().max_continuations
 
@@ -128,13 +129,15 @@ class AutonomousLoop(Plugin[LoopSettings]):
 
     def _continuation(self, issues: list[int]) -> str:
         numbers = ', '.join(f'#{number}' for number in issues)
-        label = self.current_settings().label
+        settings = self.current_settings()
+        used = settings.max_continuations - self._remaining
         return (
-            f'{CONTINUATION_PREFIX}{len(issues)} open issue(s) with the `{label}` label: {numbers}. '
+            f'{CONTINUATION_PREFIX}continuation {used} of {settings.max_continuations}: '
+            f'{len(issues)} open issue(s) with the `{settings.label}` label: {numbers}. '
             'Run the next round of the autonomous-delivery loop, starting from Phase 1. '
             'Context or token budget is not a stop condition: compaction handles a full context. '
-            'Stop only when a stop condition in the skill fires, and name it in the report. '
-            'Run `/loop off` to stop this guard. '
+            'Stop only for a stop condition in the skill or the round cap, and name it in the report. '
+            'The user can run `/loop off` to stop this guard. '
             f'If the skill text is no longer in your context, read {SKILL_PATH}.'
         )
 
@@ -163,7 +166,9 @@ class AutonomousLoop(Plugin[LoopSettings]):
         try:
             out, _ = await asyncio.wait_for(process.communicate(), ISSUE_TIMEOUT)
         except TimeoutError:
-            process.kill()
+            with suppress(ProcessLookupError):
+                process.kill()
+            await process.wait()
             return None
         if process.returncode != 0:
             return None

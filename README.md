@@ -4,7 +4,7 @@ My Pax setup, shared between my Linux desktop and my MacBook.
 
 ## What's here
 
-- `plugins/`: drop-in Pax plugins. `subagent` is the only delegation tool; `autonomous_loop` continues a stopped autonomous loop (`/loop [status|on|off]`).
+- `plugins/`: drop-in Pax plugins. `subagent` is the only delegation tool; `autonomous_loop` continues a stopped autonomous loop (`/loop [status|on|off]`, settings in `/plugins configure autonomous_loop`).
 - `skills/`: personal skills.
 - `AGENTS.md`: global instructions. Pax reads them from `~/.agents/AGENTS.md`.
 - `run-instructions.md`: text of the `run.instructions` setting.

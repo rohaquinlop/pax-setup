@@ -4,9 +4,12 @@
 
 - NEVER commit, push, or create branches unless explicitly asked. If I ask
   for a merge, do only the merge.
-- Commit on the branch I am currently on. Do not create a new branch unless
-  I say so. Exception: on a default branch (`main` or the repo's base
-  branch), stop and ask before committing.
+- A skill grant of autonomy (for example `autonomous-delivery`) is that
+  explicit ask: it covers branches, commits, pushes, and merges, and the
+  skill's branch rules win over the next rule.
+- Otherwise, commit on the branch I am currently on. Do not create a new
+  branch unless I say so. Exception: on a default branch (`main` or the
+  repo's base branch), stop and ask before committing.
 - Group changes into conventional commits (feat/fix/refactor/docs, scoped).
 - Before committing, run `git status` and stage only the files you touched —
   never sweep pre-staged `git mv`/`rm` changes into your commit.
@@ -14,7 +17,7 @@
   line breaks.
 - PR titles, bodies, and replies never cite files a reviewer cannot open:
   an uncommitted proposal or diagnosis (`docs/proposals/…`), slice numbers
-  of a local plan, shepherd state files (`decisions.md`, `brief.md`,
+  of a local plan, agent state files (`decisions.md`, `brief.md`,
   `source.md`, `state.json`), scratch or worktree paths. Describe the change
   itself, or link a committed file or an issue. Check the body before
   `gh pr create`/`gh pr edit`.
@@ -46,15 +49,12 @@
 - If you spot an adjacent bug, report it in one line and wait for a
   go-ahead.
 
-## Workflow: shepherd & shipping
+## Workflow: shipping
 
-- Use shepherd for all feature and bug work: `/shepherd:run <issue | Jira
-  key | pasted story>` drives it from study to a merge-ready PR. Follow its
-  playbook; don't skip its review gate or run the steps by hand.
-- If a bug's root cause is unknown, start with `/shepherd:diagnose`. Fix it
-  in a new session with `/shepherd:run docs/diagnoses/<file>.md`.
-- Invoking `/shepherd:run` counts as asking for that change's branch,
-  commits, pushes, and PR replies. It never merges; neither do you.
+- For an issue batch, use the `autonomous-delivery` skill when I grant
+  autonomy. It runs the whole loop and never merges without the grant.
+- For all other feature and bug work, follow the repo workflow and its
+  review gate. Do not run the steps by hand.
 - Commits: small, logical, and scoped. Never stage backup files, .env files,
   or anything containing secrets.
 - Before merging or comparing branches, always `git fetch` first. Never
@@ -69,32 +69,26 @@
 
 - Do NOT delegate implementation work to subagents — write code directly in
   the main thread. Subagents are for read-only exploration or independent
-  validation only.
+  validation only. A skill that grants autonomy may assign scoped work to a
+  repo role (as `autonomous-delivery` does); that skill wins.
 - Default to direct tools (Read/Grep/Bash) for anything answerable in a
   handful of calls. Don't dispatch a subagent just to "be thorough" — the
   subagent's full output lands back in this context anyway, so it never
   saves tokens for small lookups; it only adds latency and cost.
 - If a task looks large enough that a subagent seems warranted, ask before
   spawning one rather than dispatching by default. Exception: if a skill
-  or plugin I invoked tells you to dispatch a subagent (e.g. shepherd's
-  reviewer), dispatch it without asking.
+  or plugin I invoked tells you to dispatch a subagent (e.g. the `reviewer`
+  role), dispatch it without asking.
 - When a subagent is genuinely warranted, prompt it to return a **concise
   synthesized finding** (short bulleted summary), not verbatim file dumps or
   quoted code blocks. Raw dumps land directly in the parent's context
   regardless of fork vs. fresh — asking for a summary is what actually saves
   tokens.
 - If a skill, plugin or agent definition sets the model for a subagent
-  (e.g. shepherd), follow it. The order below applies only when nothing
-  else sets the model.
-- Pick the subagent model in this order. Always pass `model` explicitly:
-    1. `haiku` (first choice): recon, lookups, searches, mechanical or
-       boilerplate work.
-    2. `sonnet` (the default): use it when the task is too complex for
-       haiku, for example research synthesis, multi-step investigation or
-       a normal review.
-    3. `opus` (last resort): use it only when sonnet is not enough, for
-       example adversarial verification, ambiguous design tradeoffs,
-       architecture, or a complex `Plan` task.
+  (e.g. a role file), follow it.
+- Set the model in the role file's front matter, not per call: the cheapest
+  model for recon and mechanical work, the session default for normal work,
+  and the strongest only for adversarial verification or architecture.
 - Don't run a second validation pass on something already verified directly
   unless there's a concrete reason to doubt it.
 - When writing or editing a subagent/skill definition file, omit its
@@ -121,13 +115,8 @@
 
 ## Response style
 
-Verbosity and scope creep are the most common failure modes. When in doubt,
-cut, don't add.
+The `be_terse` plugin (command `/be-terse`) sets the reply style for each turn. These rules stay here:
 
-- Short sentences, one idea each. Plain, simplified technical English.
-  Bullets over paragraphs.
-- Lead with the 1-2 things that matter. No walls of text, no restated code,
-  no summary tables, no "notes for reviewers" — unless asked.
 - Report only what changed, what was verified, what failed.
 - If I give a numbered list of fixes ("do #1, #3, #5"), act on them
   directly. Don't re-confirm the plan first.

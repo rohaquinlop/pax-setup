@@ -24,11 +24,10 @@ def main() -> None:
             settings={
                 'unrestricted_filesystem': True,
                 'repo_context': False,
-                'sub_agents': True,
+                'sub_agents': False,
                 'agent_folders': [],
                 'skill_folders': [
                     '~/.pi/agent/skills',
-                    '~/.agents/skills',
                     '.agents/skills',
                 ],
             },

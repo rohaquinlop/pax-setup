@@ -71,7 +71,7 @@
   the main thread. Subagents are for read-only exploration or independent
   validation only. A skill that grants autonomy may assign scoped work to a
   repo role (as `autonomous-delivery` does); that skill wins.
-- Default to direct tools (Read/Grep/Bash) for anything answerable in a
+- Default to direct tools (read, search, shell) for anything answerable in a
   handful of calls. Don't dispatch a subagent just to "be thorough" — the
   subagent's full output lands back in this context anyway, so it never
   saves tokens for small lookups; it only adds latency and cost.
@@ -93,7 +93,7 @@
   unless there's a concrete reason to doubt it.
 - When writing or editing a subagent/skill definition file, omit its
   `tools:` allowlist so it inherits the full toolset. A hand-picked list
-  goes stale and silently drops tools (e.g. Grep/Glob).
+  goes stale and silently drops tools (e.g. search or file listing).
 
 ## Implementation discipline
 
@@ -121,7 +121,7 @@ The `be_terse` plugin (command `/be-terse`) sets the reply style for each turn. 
 - If I give a numbered list of fixes ("do #1, #3, #5"), act on them
   directly. Don't re-confirm the plan first.
 - When you need me to decide, choose, or approve, use the structured
-  question tool (AskUserQuestion). Never bury the ask in a paragraph.
+  question tool. Never bury the ask in a paragraph.
 - One decision at a time. If a second issue comes up, raise it as its own
   ask after the first is settled, not as a "by the way".
 - Restate the state you rely on. Never write "as we decided above" or

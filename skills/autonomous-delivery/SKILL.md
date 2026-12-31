@@ -29,7 +29,7 @@ Read-only. Do not create branches or edit files.
 3. Read the repo's check command, test policy, branch and PR conventions, and role list.
 4. Map dependencies and conflicts between issues: shared files, stacked changes, order constraints.
 5. Note the repo's release status and current conventions in instruction files. Do not invent breaking-change, version, or compatibility claims.
-6. Note the loop label for the run: `autonomous` by default, or the label the user names when they grant autonomy. Check that the label exists in the repo. If it does not, ask in the decision gate whether to create it or to use an existing label.
+6. Note the loop label for the run: `autonomous` by default. The loop guard plugin (`/plugins configure autonomous_loop`) queries that label; when the user names another label, tell them to change it there. Check that the label exists in the repo. If it does not, ask in the decision gate whether to create it or to use an existing label.
 
 ## Phase 2 — Decision gate
 
@@ -156,6 +156,8 @@ A round is one pass through Phases 1 to 6. The run starts at round 1.
    - recon finds at least one open issue with the loop label
 2. In a loop round, run the decision gate only for product decisions that no earlier round settled. When none are open, continue without asking.
 3. Stop when any condition fails. Name the failed condition in the report. Print the combined report for all rounds.
+
+When Pax runs the skill, the `autonomous_loop` plugin holds the loop: after a turn ends with a labeled issue still open, it sends the next round's prompt itself, twice per grant. The user stops it with `/loop off`.
 
 Round 3 is the last round. A fourth round is not allowed, whatever the backlog shows.
 

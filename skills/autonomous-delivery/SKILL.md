@@ -47,6 +47,8 @@ If the user gave no autonomy grant, stop here and ask for the grant.
 
 ## Phase 3 — Work plan and lanes
 
+When the request is not an issue batch, such as a review, an audit, or a bug hunt, file each finding as one issue with the loop label before coding. Phase 7 then loops on those issues.
+
 Write a short plan in chat before coding:
 
 - Order issues by dependency. Merge foundational changes first.

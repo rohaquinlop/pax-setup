@@ -39,7 +39,7 @@ class LoopSettings(BaseModel):
     label: str = 'autonomous'
     """The loop label the skill uses; the guard continues while a labeled issue is open."""
     max_continuations: int = Field(default=2, ge=1, le=2)
-    """Stopped-loop continuations per grant; the skill caps a run at 3 rounds, so at most 2."""
+    """Stopped-loop continuations per grant: the skill's round cap minus the grant round itself."""
 
 
 _ROWS = (
@@ -52,7 +52,7 @@ _ROWS = (
     FieldRow(
         key='max_continuations',
         label='Max continuations',
-        description='How many times one autonomy grant may re-prompt the agent; the skill caps the run at 3 rounds.',
+        description='How many times one autonomy grant may re-prompt the agent; bounded by the skill round cap.',
         default='2',
     ),
 )
@@ -72,10 +72,11 @@ class AutonomousLoop(Plugin[LoopSettings]):
         self._remaining = 0
 
     async def on_turn_start(self, event: TurnStart) -> None:
-        if event.cancelled or event.automated or event.text.startswith(CONTINUATION_PREFIX):
-            return
         line = event.text.lstrip()
-        if line.split(maxsplit=1)[:1] == [SKILL_COMMAND] or line.startswith(SKILL_HEADER):
+        if event.cancelled or event.automated or line.startswith(CONTINUATION_PREFIX):
+            return
+        words = line.split(maxsplit=1)
+        if (words and words[0] == SKILL_COMMAND) or line.startswith(SKILL_HEADER):
             self._armed = True
             self._remaining = self.current_settings().max_continuations
 

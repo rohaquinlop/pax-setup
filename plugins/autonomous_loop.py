@@ -5,7 +5,7 @@ import json
 from collections.abc import Sequence
 from contextlib import suppress
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field
 from pydantic_ai_pax.plugins import (
     Command,
     FieldRow,
@@ -16,8 +16,11 @@ from pydantic_ai_pax.plugins import (
     TurnStart,
 )
 
+SKILL_COMMAND = '/autonomous-delivery'
+"""The command line the user types to run the skill; a turn's text is that line, not the rendered skill."""
+
 SKILL_HEADER = '# Skill: autonomous-delivery'
-"""The header a skill invocation prompt starts with; only that prompt is the grant."""
+"""The header of the rendered skill, for a grant pasted as text."""
 
 CONTINUATION_PREFIX = 'Autonomous loop: '
 """The start of the guard's own prompt, so it never re-arms the guard."""
@@ -35,8 +38,8 @@ class LoopSettings(BaseModel):
     model_config = ConfigDict(extra='forbid', frozen=True, strict=True)
     label: str = 'autonomous'
     """The loop label the skill uses; the guard continues while a labeled issue is open."""
-    max_continuations: int = 2
-    """Stopped-loop continuations per grant; round 1 comes from the grant itself."""
+    max_continuations: int = Field(default=2, ge=1, le=2)
+    """Stopped-loop continuations per grant; the skill caps a run at 3 rounds, so at most 2."""
 
 
 _ROWS = (
@@ -71,7 +74,8 @@ class AutonomousLoop(Plugin[LoopSettings]):
     async def on_turn_start(self, event: TurnStart) -> None:
         if event.cancelled or event.automated or event.text.startswith(CONTINUATION_PREFIX):
             return
-        if event.text.lstrip().startswith(SKILL_HEADER):
+        line = event.text.lstrip()
+        if line.split(maxsplit=1)[:1] == [SKILL_COMMAND] or line.startswith(SKILL_HEADER):
             self._armed = True
             self._remaining = self.current_settings().max_continuations
 

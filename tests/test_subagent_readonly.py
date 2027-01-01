@@ -16,7 +16,7 @@ class ReadonlyCommandTest(unittest.TestCase):
             REVIEWER_PATH.read_text(encoding='utf-8'), REVIEWER_PATH, 'user'
         )
         if definition is None:
-            self.fail(f'reviewer.md did not parse: {REVIEWER_PATH}')
+            self.fail(f'{REVIEWER_PATH.name} did not parse')
         return definition
 
     def test_git_status(self) -> None:

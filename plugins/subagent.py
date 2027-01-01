@@ -369,14 +369,21 @@ def _validate_options(args: Sequence[str], patterns: Sequence[re.Pattern[str]]) 
 
 
 def _build_git_invocation(tokens: Sequence[str]) -> list[str]:
-    subcommand = tokens[1] if len(tokens) > 1 else None
+    rest = list(tokens[1:])
+    directory: list[str] = []
+    while rest[:1] == ['-C']:
+        if len(rest) < 2:
+            raise ValueError('git -C needs a directory.')
+        directory.extend(rest[:2])
+        rest = rest[2:]
+    subcommand = rest[0] if rest else None
     if not subcommand or subcommand.startswith('-'):
         raise ValueError('Git options before the subcommand are not allowed.')
     if subcommand not in GIT_SUBCOMMANDS:
         raise ValueError(f'Git subcommand not allowed: {subcommand}')
-    rest = list(tokens[2:])
+    rest = rest[1:]
     _validate_options(rest, GIT_FORBIDDEN_OPTIONS)
-    args = ['-c', 'core.fsmonitor=false', '-c', 'core.pager=cat']
+    args = ['-c', 'core.fsmonitor=false', '-c', 'core.pager=cat', *directory]
     if subcommand in ('diff', 'show', 'log'):
         args.extend([subcommand, '--no-ext-diff', '--no-textconv', *rest])
     else:
@@ -433,7 +440,7 @@ def _readonly_bash_capability() -> Capability[None]:
 
     @capability.tool
     async def readonly_bash(ctx: RunContext[None], command: str) -> str:
-        """Run a read-only git or rg command without a shell. Allowed git subcommands: status, diff, log, show, rev-parse, merge-base, ls-files, grep, cat-file, describe, name-rev, for-each-ref. No shell operators or variables are expanded."""
+        """Run a read-only git or rg command without a shell. Allowed git subcommands: status, diff, log, show, rev-parse, merge-base, ls-files, grep, cat-file, describe, name-rev, for-each-ref. A leading `git -C <dir>` selects the repository. No shell operators or variables are expanded."""
         return await _run_readonly_command(ctx, command)
 
     return capability

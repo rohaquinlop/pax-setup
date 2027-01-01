@@ -72,7 +72,7 @@ Repeat until the issue is merged and closed, or a stop condition fires:
 4. Run the repo's full check command. Fix failures. Do not report completion without exit code 0. Redirect long logs and print only the failing lines or a short tail.
 5. Inspect subagent handoffs and the actual diff. Do not trust a summary alone.
 6. Commit locally with the repo's commit skill. Group changes by concern.
-7. Run the pre-push review gate from the repo's instruction files (`AGENTS.md`, `run-instructions.md`, or `CONTRIBUTING.md`) at current `HEAD` with a fresh `reviewer` subagent and the `pre-push-review` skill. Tell the reviewer not to re-raise a fixed finding, and to label nits and style as `NON-BLOCKING`.
+7. Run the global pre-push review gate at current `HEAD` with a fresh `reviewer` subagent and the `pre-push-review` skill. Tell the reviewer not to re-raise a fixed finding, and to label nits and style as `NON-BLOCKING`.
 8. Fix all blocking findings in one commit. Rerun the check command. Run a fresh follow-up review with the last reviewed SHA, prior findings, and target branch. Repeat until no blocking finding remains at current `HEAD`, within the review cap.
    - Count a review round against the cap when its triaged findings include at least one blocking finding. That round is what the gate calls a finding round. A re-review after a CI fix or a base sync that raises no blocking finding does not use the cap.
    - Cap the PR at 3 finding rounds. After 3 finding rounds on a PR, stop and ask before the next fix.

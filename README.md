@@ -6,6 +6,8 @@ My Pax setup, shared between my Linux desktop and my MacBook.
 
 - `plugins/`: drop-in Pax plugins. `subagent` is the only delegation tool; `autonomous_loop` continues a stopped autonomous loop (`/loop [status|on|off]`, settings in `/plugins configure autonomous_loop`).
 - `skills/`: personal skills.
+- `agents/`: the `reviewer` role the pre-push review gate runs.
+- `tests/`: unittest tests for the plugins.
 - `AGENTS.md`: global instructions. Pax reads them from `~/.agents/AGENTS.md`.
 - `run-instructions.md`: text of the `run.instructions` setting.
 - `setup.sh`: copies the files into place without Pax.
@@ -32,6 +34,15 @@ interp="$(sed -n '1s/^#!//p' "$(command -v pax)")"
    - Restart Pax so the new settings apply.
    - Run `/login` to sign in to `openai-codex`.
    - Set `DEEPSEEK_API_KEY` in your shell environment, or add it with `/keys`.
+
+## Tests
+
+Run the plugin tests from the repo root with Pax's interpreter:
+
+```bash
+interp="$(sed -n '1s/^#!//p' "$(command -v pax)")"
+"$interp" -m unittest discover -s tests
+```
 
 ## Not in this repo
 

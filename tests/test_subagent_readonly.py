@@ -15,7 +15,8 @@ class ReadonlyCommandTest(unittest.TestCase):
         definition = MODULE.parse_agent_markdown(
             REVIEWER_PATH.read_text(encoding='utf-8'), REVIEWER_PATH, 'user'
         )
-        self.assertIsNotNone(definition)
+        if definition is None:
+            self.fail(f'reviewer.md did not parse: {REVIEWER_PATH}')
         return definition
 
     def test_git_status(self) -> None:

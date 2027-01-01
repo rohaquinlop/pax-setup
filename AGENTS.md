@@ -93,7 +93,9 @@
   unless there's a concrete reason to doubt it.
 - When writing or editing a subagent/skill definition file, omit its
   `tools:` allowlist so it inherits the full toolset. A hand-picked list
-  goes stale and silently drops tools (e.g. search or file listing).
+  goes stale and silently drops tools (e.g. search or file listing). A
+  read-only role is the exception: its list bounds what it may run, so it
+  stays (e.g. `reviewer` takes read tools and `readonly_bash` only).
 
 ## Implementation discipline
 

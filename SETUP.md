@@ -10,6 +10,7 @@ Set up Pax on this machine from this repository. Do the steps below with your sh
    - `plugins/*.py` to `$PAX_DIR/plugins/`
    - `AGENTS.md` to `~/.agents/AGENTS.md`
    - `skills/*` to `~/.pi/agent/skills/`
+   - `agents/*.md` to `~/.pi/agent/agents/`
 
 2. Run `apply_config.py` with the Python interpreter Pax itself runs on:
 

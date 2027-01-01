@@ -1,5 +1,6 @@
 """Tests for the readonly_bash command allowlist and the reviewer role."""
 
+import dataclasses
 import unittest
 from pathlib import Path
 
@@ -54,19 +55,10 @@ class ReadonlyCommandTest(unittest.TestCase):
         self.assertEqual(set(definition.tools), set(MODULE.READONLY_TOOL_ALLOWLIST))
 
     def test_readonly_role_cannot_keep_write_or_shell_tools(self) -> None:
-        definition = MODULE.AgentDefinition(
-            name='wide',
-            description='',
-            tools=('read', 'write', 'bash', 'readonly_bash'),
-            model=None,
-            thinking=None,
-            readonly=True,
-            timeout_seconds=60.0,
-            max_turns=1,
-            system_prompt='',
-            source='user',
-            file_path=REVIEWER_PATH,
+        reviewer = MODULE.parse_agent_markdown(
+            REVIEWER_PATH.read_text(encoding='utf-8'), REVIEWER_PATH, 'user'
         )
+        definition = dataclasses.replace(reviewer, tools=('read', 'write', 'bash', 'readonly_bash'))
         fs_tools, include_readonly_bash = MODULE._readonly_tools(definition)
         self.assertEqual(fs_tools, ('read_file',))
         self.assertTrue(include_readonly_bash)

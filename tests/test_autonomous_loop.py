@@ -5,28 +5,16 @@ Run from the repo root with Pax's interpreter:
     "$interp" -m unittest discover -s tests
 """
 
-import importlib.util
-import sys
 import unittest
 from io import StringIO
 from pathlib import Path
 
+from plugin_loader import load_plugin_module
 from pydantic import ValidationError
 from pydantic_ai_pax.plugins import PluginHost, TurnEnd, TurnStart, load_plugin
 from rich.console import Console
 
-PLUGIN_PATH = Path(__file__).resolve().parent.parent / 'plugins' / 'autonomous_loop.py'
-
-
-def _load_module():
-    spec = importlib.util.spec_from_file_location('autonomous_loop', PLUGIN_PATH)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules['autonomous_loop'] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-MODULE = _load_module()
+MODULE = load_plugin_module('autonomous_loop')
 
 
 class AutonomousLoopTest(unittest.IsolatedAsyncioTestCase):

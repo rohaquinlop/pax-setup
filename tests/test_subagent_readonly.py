@@ -1,22 +1,12 @@
-"""Tests for the readonly_bash command allowlist of the subagent plugin."""
+"""Tests for the readonly_bash command allowlist and the reviewer role."""
 
-import importlib.util
-import sys
 import unittest
 from pathlib import Path
 
-PLUGIN_PATH = Path(__file__).resolve().parent.parent / 'plugins' / 'subagent.py'
+from plugin_loader import load_plugin_module
 
-
-def _load_module():
-    spec = importlib.util.spec_from_file_location('subagent', PLUGIN_PATH)
-    module = importlib.util.module_from_spec(spec)
-    sys.modules['subagent'] = module
-    spec.loader.exec_module(module)
-    return module
-
-
-MODULE = _load_module()
+MODULE = load_plugin_module('subagent')
+REVIEWER_PATH = Path(__file__).resolve().parent.parent / 'agents' / 'reviewer.md'
 
 
 class ReadonlyCommandTest(unittest.TestCase):
@@ -35,6 +25,10 @@ class ReadonlyCommandTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.build_invocation(['git', '-C'])
 
+    def test_git_directory_option_needs_a_subcommand(self) -> None:
+        with self.assertRaises(ValueError):
+            MODULE.build_invocation(['git', '-C', '/repo'])
+
     def test_other_git_options_before_the_subcommand_are_rejected(self) -> None:
         with self.assertRaises(ValueError):
             MODULE.build_invocation(['git', '--git-dir', '/x', 'status'])
@@ -43,6 +37,18 @@ class ReadonlyCommandTest(unittest.TestCase):
         with self.assertRaises(ValueError):
             MODULE.build_invocation(['git', 'diff', '--output=/tmp/x'])
 
+    def test_forbidden_option_after_the_directory_option_is_rejected(self) -> None:
+        with self.assertRaises(ValueError):
+            MODULE.build_invocation(['git', '-C', '/repo', 'diff', '--output=/tmp/x'])
+
     def test_unknown_command_is_rejected(self) -> None:
         with self.assertRaises(ValueError):
             MODULE.build_invocation(['rm', '-rf', '/'])
+
+    def test_reviewer_role_is_read_only(self) -> None:
+        definition = MODULE.parse_agent_markdown(
+            REVIEWER_PATH.read_text(), REVIEWER_PATH, 'user'
+        )
+        self.assertIsNotNone(definition)
+        self.assertTrue(definition.readonly)
+        self.assertEqual(definition.tools, ('read', 'grep', 'find', 'ls', 'readonly_bash'))

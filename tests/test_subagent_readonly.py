@@ -10,16 +10,14 @@ MODULE = load_plugin_module('subagent')
 REVIEWER_PATH = Path(__file__).resolve().parent.parent / 'agents' / 'reviewer.md'
 
 
-def load_reviewer_definition():
-    definition = MODULE.parse_agent_markdown(
-        REVIEWER_PATH.read_text(encoding='utf-8'), REVIEWER_PATH, 'user'
-    )
-    if definition is None:
-        raise AssertionError(f'could not parse reviewer role: {REVIEWER_PATH}')
-    return definition
-
-
 class ReadonlyCommandTest(unittest.TestCase):
+    def _load_reviewer_definition(self) -> MODULE.AgentDefinition:
+        definition = MODULE.parse_agent_markdown(
+            REVIEWER_PATH.read_text(encoding='utf-8'), REVIEWER_PATH, 'user'
+        )
+        self.assertIsNotNone(definition)
+        return definition
+
     def test_git_status(self) -> None:
         executable, args = MODULE.build_invocation(['git', 'status'])
         self.assertEqual(executable, 'git')
@@ -56,13 +54,14 @@ class ReadonlyCommandTest(unittest.TestCase):
             MODULE.build_invocation(['rm', '-rf', '/'])
 
     def test_reviewer_role_is_read_only(self) -> None:
-        definition = load_reviewer_definition()
+        definition = self._load_reviewer_definition()
         self.assertTrue(definition.readonly)
         self.assertEqual(set(definition.tools), set(MODULE.READONLY_TOOL_ALLOWLIST))
 
     def test_readonly_role_cannot_keep_write_or_shell_tools(self) -> None:
         definition = dataclasses.replace(
-            load_reviewer_definition(), tools=('read', 'write', 'bash', 'readonly_bash')
+            self._load_reviewer_definition(),
+            tools=('read', 'write', 'bash', 'readonly_bash'),
         )
         fs_tools, include_readonly_bash = MODULE._readonly_tools(definition)
         self.assertEqual(fs_tools, ('read_file',))
